@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+contents="$(cd "$(dirname "$0")/.." && pwd)"
+support="$HOME/Library/Application Support/听录"
+legacy="${LISTEN_LEGACY_RUNTIME:-}"
+stage_runtime() {
+    local resources="$contents/Resources"
+    local tool target temporary
+    mkdir -p "$support/.tools/wheels"
+    cp -p "$resources/runtime/"* "$support/"
+    for tool in ffmpeg ffprobe; do
+        target="$support/.tools/$tool"
+        if ! cmp -s "$resources/bin/$tool" "$target"; then
+            temporary="$(mktemp "$target.XXXXXXXX")"
+            cp -p "$resources/bin/$tool" "$temporary"
+            mv -f "$temporary" "$target"
+        fi
+    done
+    cp -p "$resources/wheels/"* "$support/.tools/wheels/"
+}
+
+if [[ "${1:-}" == "--stage-runtime" ]]; then
+    stage_runtime
+    exit 0
+fi
+if [[ -x "$support/.venv/bin/python" && -f "$support/.setup-complete" ]]; then
+    runtime="$support"
+elif [[ -n "$legacy" && -x "$legacy/.venv/bin/python" && -x "$legacy/run" ]]; then
+    runtime="$legacy"
+else
+    /usr/bin/open -a Terminal "$contents/Resources/首次安装.command"
+    exit 0
+fi
+if [[ "${1:-}" == "--check-runtime" ]]; then
+    printf '%s\n' "$runtime"
+    exit 0
+fi
+cd "$runtime"
+if [[ "$runtime" == "$support" ]]; then
+    stage_runtime
+fi
+if ! /usr/bin/curl --noproxy '*' -fs --max-time 2 http://127.0.0.1:8765/health >/dev/null; then
+    ./run start
+fi

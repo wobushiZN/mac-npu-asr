@@ -1,0 +1,80 @@
+#!/bin/bash
+set -euo pipefail
+source "$(dirname "$0")/env.sh"
+mkdir -p .state
+label=local.fanear.m4asr
+plist="$HOME/Library/LaunchAgents/$label.plist"
+domain="gui/$(id -u)"
+case "${1:-start}" in
+ install|setup)
+    mkdir -p .tools
+    command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo '需要 ffmpeg 和 ffprobe'; exit 1; }
+    if ! test -x .tools/uv; then curl -fsSL https://astral.sh/uv/install.sh | UV_UNMANAGED_INSTALL="$PWD/.tools" sh; fi
+    if [[ -f .tools/wheels/dmg-overrides.txt ]]; then
+        test -e .venv/bin/python || uv venv --managed-python --python 3.13
+        uv pip install --python .venv/bin/python --no-build -r .tools/wheels/dmg-requirements.txt -r requirements.txt
+    else
+        test -e .venv/bin/python || uv venv --python 3.13
+        test -d .ane || git clone https://github.com/standard-voice/std_qwen3asr_ane .ane
+        git -C .ane checkout b7e39069e59e29745dfe97471ff0d035b276b8c6
+        uv pip install './.ane[diarization]' -r requirements.txt
+    fi
+    if ! test -x .tools/macmon; then curl -fsSL https://github.com/vladkens/macmon/releases/download/v0.12.3/macmon-v0.12.3-aarch64-apple-darwin.tar.gz | tar xz -C .tools; fi
+    if [[ "$1" == install ]]; then "$PWD/run" models; fi ;;
+ models) python prepare.py; standard-asr pull std-qwen3asr-ane/1.7b ;;
+ mlx) uv pip install -c requirements.txt 'mlx-audio[stt]==0.6.13' mlx==0.33.0; python prepare.py mlx ;;
+ align) standard-asr pull std-qwen3asr-ane/1.7b --set use_alignment=true ;;
+ serve)
+    export STANDARD_ASR_ALLOW_DOWNLOAD=0 HF_HUB_OFFLINE=1
+    exec .venv/bin/python launch.py ;;
+ app)
+    curl --noproxy '*' -fs "http://127.0.0.1:${ASR_PORT:-8765}/health" >/dev/null || "$PWD/run" start
+    "$PWD/run" menu ;;
+ menu)
+    if [[ ! -x .tools/ListenMenu || Menu.swift -nt .tools/ListenMenu ]]; then
+        swiftc -swift-version 5 Menu.swift -o .tools/ListenMenu
+    fi
+    python - <<'PYMENU'
+from pathlib import Path
+import psutil,subprocess
+exe=str(Path('.tools/ListenMenu').resolve())
+if not any(p.info['exe']==exe for p in psutil.process_iter(['exe'],ad_value=None)):
+    subprocess.Popen([exe],stdin=-3,stdout=-3,stderr=-3,start_new_session=True)
+PYMENU
+    ;;
+ start|login)
+    test -x .venv/bin/python || { echo '请先运行 ./run install'; exit 1; }
+    "$PWD/run" stop
+    if [[ ${1:-start} == start ]]; then
+      python control.py start
+    else
+    mkdir -p "$HOME/Library/LaunchAgents"
+    target="$plist"
+    python - "$label" "$target" <<'PY'
+import plistlib,sys,os
+from pathlib import Path
+p=Path.cwd()
+plistlib.dump(dict(Label=sys.argv[1],ProgramArguments=['/bin/bash',str(p/'run'),'serve'],
+  EnvironmentVariables={k:os.environ[k] for k in ('IDLE_SECONDS','ASR_PORT') if k in os.environ},
+  RunAtLoad=True,KeepAlive=dict(SuccessfulExit=False),StandardErrorPath=str(Path.home()/'Library/Logs/local.fanear.m4asr.log')),open(sys.argv[2],'wb'))
+PY
+    launchctl bootout "$domain/$label" 2>/dev/null || true
+    launchctl bootstrap "$domain" "$target"
+    fi
+    for n in {1..40}; do
+      if curl --noproxy '*' -fs "http://127.0.0.1:${ASR_PORT:-8765}/health"; then echo;exit 0;fi
+      sleep .5
+    done
+    if [[ ${1:-start} == login ]]; then
+        tail "$HOME/Library/Logs/$label.log" || true
+        "$PWD/run" logout
+    else
+        tail .state/service.log
+    fi
+    exit 1 ;;
+ stop) python control.py stop; launchctl bootout "$domain/$label" 2>/dev/null || true ;;
+ logout) "$PWD/run" stop; rm -f "$plist" ;;
+ key) cat .state/key; echo ;;
+ clear-models) "$PWD/run" stop; rm -rf -- "$PWD/.models" ;;
+ *) echo './run install|mlx|align|app|menu|start|stop|login|logout|key|clear-models';exit 2 ;;
+esac

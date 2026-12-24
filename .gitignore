@@ -1,0 +1,7 @@
+.*
+!.gitignore
+__pycache__/
+*.log
+ms.json
+测试mp3/
+/dist/
