@@ -1,7 +1,5 @@
 # 听录 v0.4.0
 
-[中文](#中文) | [English](#english)
-
 ## 中文
 
 听录为小耳 App 提供本地语音转文字服务。适用于搭载 Apple Silicon 的 Mac，要求 macOS 27.2 或更新版本。
