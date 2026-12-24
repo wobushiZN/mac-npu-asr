@@ -1,5 +1,7 @@
 # 听录 · Apple Silicon Mac 本地转写
 
+**中文** | [English](README.en.md)
+
 听录主要为小耳 App 提供本地语音转文字服务。小耳把手机录音发送到你的 Mac，音频解码和模型推理都在 Mac 上完成。
 
 ## 安装听录

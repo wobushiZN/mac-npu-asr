@@ -1,5 +1,7 @@
 # 听录 · Local Transcription for Apple Silicon Mac
 
+[中文](README.md) | **English**
+
 听录 (Tinglu) primarily provides local speech-to-text for the 小耳 (Xiaoer) app. Xiaoer sends recordings from your phone to your Mac, where audio decoding and model inference run locally.
 
 ## Install
