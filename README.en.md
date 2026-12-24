@@ -26,3 +26,7 @@ Before connecting Xiaoer, make sure the Transcription Service status says API On
 - The default mode is Low Power · ANE. To use High Speed · MLX GPU, first download the MLX GPU model under Model Downloads, then change the default mode.
 - For word-by-word playback, download Word Alignment and use ANE mode.
 - To pause incoming transcription requests, click Stop Service in Settings. To close 听录, choose Quit 听录 and Stop Service from the menu bar.
+
+## Model and License
+
+听录 uses [Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) for speech recognition. The model and Qwen3-ASR project are released under the Apache-2.0 license. Copyright belongs to the Qwen team and relevant contributors. Model weights are downloaded from Hugging Face on first use and are not included in the 听录 installer. [Qwen3-ASR project and license](https://github.com/QwenLM/Qwen3-ASR)

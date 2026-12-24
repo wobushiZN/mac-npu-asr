@@ -18,6 +18,10 @@
 
 此版本使用临时签名，尚未完成 Apple 公证。
 
+### 模型与许可
+
+听录使用 [Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) 进行语音识别。该模型及 Qwen3-ASR 项目以 Apache-2.0 许可发布。首次使用时从 Hugging Face 下载模型权重，安装包不包含模型权重。[Qwen3-ASR 项目与许可](https://github.com/QwenLM/Qwen3-ASR)
+
 ### 验证情况
 
 已在隔离环境验证首次安装、M4A、WAV 和 MP3 解码、Core ML 模型编译及 ANE 转写。首次安装测试拦截了 Git 和开发工具的调用，转写测试复用了已有模型。
@@ -41,6 +45,10 @@ A macOS app for local transcription with the 小耳 (Xiaoer) app. Designed for A
 Download `Listen-arm64-v0.4.0.dmg`, open it, and drag 听录 to Applications. On first launch, stay online while the runtime dependencies are installed. Then download the models you want in Settings. Allow at least 25 GiB of free disk space for initial setup and model conversion.
 
 The app has an ad hoc signature. Apple notarization has not been completed.
+
+### Model and license
+
+听录 uses [Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) for speech recognition. The model and Qwen3-ASR project are released under the Apache-2.0 license. Model weights are downloaded from Hugging Face on first use and are not included in the installer. [Qwen3-ASR project and license](https://github.com/QwenLM/Qwen3-ASR)
 
 ### Verification
 

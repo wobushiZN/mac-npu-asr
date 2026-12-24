@@ -26,3 +26,7 @@
 - 默认使用「低功耗 · ANE」。想使用「高速 · MLX GPU」，先在「模型下载」中下载「MLX GPU」，再切换默认模式。
 - 需要逐字回听时，下载「字词对齐」，并使用 ANE 模式。
 - 暂停接收转写任务时，可在设置中点击「停止服务」。要关掉听录，在菜单栏选择「退出听录并停止服务」。
+
+## 模型与许可
+
+听录使用 [Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) 进行语音识别。该模型及 Qwen3-ASR 项目以 Apache-2.0 许可发布，版权归 Qwen 团队及相关贡献者所有。模型权重首次使用时从 Hugging Face 下载，未包含在听录安装包中。[Qwen3-ASR 项目与许可](https://github.com/QwenLM/Qwen3-ASR)
